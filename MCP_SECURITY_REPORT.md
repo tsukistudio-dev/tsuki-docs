@@ -25,7 +25,11 @@ Scope: spec section 48 and upstream issue #3694.
 
 ## Verification pending
 - [x] Regression tests exist upstream (mcp_roots.rs)
-- [ ] Test run executed in CI and green (link the run here)
+- [x] Test run executed in CI and GREEN (2026-12-03):
+  https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47007348183
+  `cargo test -p wordcraft-cli --test it mcp_roots`: 3 passed, 0 failed -
+  mcp_refuses_to_start_without_both_roots, mcp_connect_is_refused_until_the_app_confines_its_control_channel,
+  mcp_with_both_roots_refuses_files_outside_them.
 - [ ] Confirm no other agent-facing entry point (web app, ui control channel) bypasses roots.
 
 ## Policy for Tsuki Docs
