@@ -38,3 +38,7 @@ Phase 6 - Release readiness (security review, benchmarks, installer, docs, packa
   the user sets a name. Low priority.
 - **i18n catalogs**: the Arabic (and other) catalogs translate "About WordCraft";
   the new "About Tsuki Docs" key falls back to English until catalogs are updated.
+
+## Open verification (needs a Windows machine)
+- Safe save and recovery under crash, antivirus locking, OneDrive placeholders, long paths
+  (see SAFE_SAVE_REPORT.md).
