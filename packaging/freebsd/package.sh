@@ -60,7 +60,7 @@ if [[ -n "${CARGO_BUILD_TARGET:-}" ]] && [[ "$(uname -s)" != FreeBSD ]]; then
 fi
 BASENAME="wordcraft-$VERSION-freebsd-$ARCH"
 
-echo "==> WordCraft $VERSION for FreeBSD $ARCH"
+echo "==> Tsuki Docs $VERSION for FreeBSD $ARCH"
 
 if [[ "$DRY_RUN" = 1 ]]; then
   echo "dry run: target=${CARGO_BUILD_TARGET:-native} arch=$ARCH"
