@@ -124,7 +124,7 @@ pub struct Server {
 
 impl Server {
     pub fn new(backend: Box<dyn Backend>) -> Self {
-        let info = Info { name: "wordcraft", title: "WordCraft", version: env!("CARGO_PKG_VERSION"), max_line: MAX_REQUEST_LINE };
+        let info = Info { name: "wordcraft", title: "Tsuki Docs", version: env!("CARGO_PKG_VERSION"), max_line: MAX_REQUEST_LINE };
         let options = Options {
             website_url: Some("https://getartcraft.com/apps/wordcraft".into()),
             // Clients read every tool failure from the result, as before the shared core.
