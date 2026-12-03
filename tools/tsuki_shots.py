@@ -18,24 +18,13 @@ OUT = os.path.abspath(sys.argv[1])
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 7981
 TOKEN = "00" * 32
 
-
-def connect():
-    last = None
-    for _ in range(90):
-        try:
-            s = socket.create_connection(("127.0.0.1", PORT), timeout=15)
-            f = s.makefile("rw", encoding="utf-8")
-            call(f, 0, "auth", {"token": TOKEN})
-            return f
-        except OSError as exc:
-            last = exc
-            time.sleep(1)
-    log_tail()
-    sys.exit(f"control channel never came up: {last}")
+_n = 0
 
 
-def call(f, i, method, params=None):
-    f.write(json.dumps({"id": i, "method": method, "params": params or {}}) + "\n")
+def call(f, method, params=None):
+    global _n
+    _n += 1
+    f.write(json.dumps({"id": _n, "method": method, "params": params or {}}) + "\n")
     f.flush()
     line = f.readline()
     if not line:
@@ -44,6 +33,21 @@ def call(f, i, method, params=None):
     shown = "" if method == "auth" else json.dumps(params or {})
     print(f"{method} {shown} -> {json.dumps(r)[:200]}", flush=True)
     return r
+
+
+def connect():
+    last = None
+    for _ in range(90):
+        try:
+            s = socket.create_connection(("127.0.0.1", PORT), timeout=15)
+            f = s.makefile("rw", encoding="utf-8")
+            call(f, "auth", {"token": TOKEN})
+            return f
+        except OSError as exc:
+            last = exc
+            time.sleep(1)
+    log_tail()
+    sys.exit(f"control channel never came up: {last}")
 
 
 def log_tail():
@@ -56,19 +60,15 @@ def log_tail():
             pass
 
 
-_n = 0
-
-
 def run(f, cmd, params=None):
-    global _n
-    _n += 1
-    return call(f, _n, "engine.execute", {"command": cmd, "params": params or {}})
+    """A document/UI command, through engine.execute."""
+    return call(f, "engine.execute", {"command": cmd, "params": params or {}})
 
 
 def shot(f, name):
     time.sleep(2.5)
     path = f"{OUT}/{name}.png"
-    r = run(f, "ui.screenshot", {"path": path})
+    r = call(f, "ui.screenshot", {"path": path})
     if not r.get("ok"):
         print(f"ui.screenshot refused for {name}; falling back to scrot", flush=True)
         subprocess.run(["scrot", "-o", path], check=False)
@@ -82,11 +82,30 @@ def shot(f, name):
     return path
 
 
+def dismiss_update_dialog(f):
+    """A stable build checks for a newer release at startup and stacks an update dialog over the
+    window. Press Escape, and if it is still there click its Later button (the dialog is centred,
+    so the button sits at a fixed fraction of the window)."""
+    time.sleep(10)
+    info = call(f, "ui.inspect", {})
+    size = (info.get("result") or {}).get("window") or {}
+    w, h = size.get("width", 1400), size.get("height", 900)
+    print(f"window {w}x{h}, dialog: {json.dumps((info.get('result') or {}).get('dialog'))}", flush=True)
+    call(f, "ui.key", {"key": "Escape"})
+    time.sleep(1.5)
+    info = call(f, "ui.inspect", {})
+    if (info.get("result") or {}).get("dialog"):
+        call(f, "ui.click", {"x": round(w * 0.527), "y": round(h * 0.551)})
+        time.sleep(1.5)
+        info = call(f, "ui.inspect", {})
+        print(f"after click, dialog: {json.dumps((info.get('result') or {}).get('dialog'))}", flush=True)
+
+
 def main():
     f = connect()
-    # A steady, wide window keeps the screenshots consistent between runs.
-    run(f, "ui.resize", {"width": 1400, "height": 900})
+    call(f, "ui.resize", {"width": 1400, "height": 900})
     time.sleep(3)
+    dismiss_update_dialog(f)
 
     shot(f, "1-document")
 
@@ -98,9 +117,7 @@ def main():
     time.sleep(2)
     run(f, "text.insert", {"text": "خطة الربع الأول"})
     run(f, "text.newParagraph")
-    run(f, "text.insert", {"text": "Tsuki Docs يفتح ملفات .docx ويحفظها مع الحفاظ على التنسيق، ويصدّر PDF."})
-    run(f, "text.newParagraph")
-    run(f, "text.insert", {"text": "Right-to-left and left-to-right text sit in the same paragraph: mixed runs, lists and tables."})
+    run(f, "text.insert", {"text": "يفتح تسوكي دوكس ملفات وورد ويحفظها مع الحفاظ على التنسيق، ويصدّر ملفات PDF."})
     shot(f, "3-rtl")
 
     log_tail()
