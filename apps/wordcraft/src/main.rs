@@ -763,8 +763,10 @@ fn main() -> eframe::Result {
                 // The Launcher installs Nightly; Help › Check for Updates says so instead.
                 app.use_launcher_updates();
             } else {
-                app.set_startup_update_check(true);
-                // After the preferences, so the reason it gives is in the interface language.
+                // No check at startup in this fork: the updater's feed is upstream's, so the
+                // dialog it raises offers the upstream app over this one and names its vendor.
+                // Help › Check for Updates still checks on request, once this fork has a feed
+                // of its own to point at.
                 if updates_unsafe {
                     app.disable_self_update();
                 }
