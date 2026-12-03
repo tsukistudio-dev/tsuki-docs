@@ -79,10 +79,7 @@ struct WordcraftTools {
 
 impl Tools for WordcraftTools {
     fn instructions(&self) -> String {
-        format!(
-            "{INSTRUCTIONS} Backend: {}. Community: https://github.com/tsukistudio-dev/tsuki-docs",
-            self.backend.describe()
-        )
+        format!("{INSTRUCTIONS} Backend: {}. Community: https://github.com/tsukistudio-dev/tsuki-docs", self.backend.describe())
     }
 
     fn list(&mut self) -> Vec<Value> {
