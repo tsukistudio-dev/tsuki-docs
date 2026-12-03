@@ -77,9 +77,8 @@ fn arabic_table_reads_right_to_left_with_both_digit_sets() {
     assert_eq!(t.rows.len(), 5, "header, three item rows and a totals row");
     assert_eq!(t.rows[0].cells.len(), 4);
 
-    let cell_text = |r: usize, c: usize| {
-        t.rows[r].cells[c].blocks[0].as_para().unwrap_or_else(|| panic!("cell {r},{c} has no paragraph")).text.clone()
-    };
+    let cell_text =
+        |r: usize, c: usize| t.rows[r].cells[c].blocks[0].as_para().unwrap_or_else(|| panic!("cell {r},{c} has no paragraph")).text.clone();
     assert_eq!(cell_text(0, 0), "البند", "the first logical column is the item name");
     assert_eq!(cell_text(0, 3), "الإجمالي (ج.م)");
     assert_eq!(cell_text(1, 1), "١٢", "Arabic-Indic digits survive as written");
