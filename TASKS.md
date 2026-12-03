@@ -7,7 +7,8 @@ Phase 0 - Source audit (in progress)
 - [x] Dispatch baseline CI build of unmodified upstream
 - [ ] Verify baseline build artifacts (Windows x64 ZIP)
 - [ ] Complete USER_FEEDBACK.md (all listed sources)
-- [ ] FEATURE_PARITY_MATRIX.md first assessment
+- [x] FEATURE_PARITY_MATRIX.md first assessment: 27 areas, each baseline row citing upstream's own measured docs
+      (checked against docs/gaps.md ranks), and the Tsuki Docs column updated where our own verified work changes it
 
 Phase 1 - Critical stability and security
 - [x] #3694 (MCP unconfined file access): code at HEAD refuses unconfined mcp start (#7124);
