@@ -1,44 +1,78 @@
 name: Tsuki screenshots
-# Runs the already-built Linux nightly under Xvfb and keeps real screenshots of it as an artifact.
+# Real screenshots of Tsuki Docs running, for the store pages. Two ways of getting them:
+#   stable  builds the app from this commit in its stable flavor (no nightly cfg) and drives it
+#           through the loopback control channel, which a Nightly window refuses by design;
+#   nightly starts the already-built Linux Nightly on the sample document and captures the X
+#           screen, as a fallback if the stable build job cannot run.
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "Nightly build run id to take the Linux artifact from"
+        description: "Nightly build run id to take the Linux artifact from (fallback job)"
         required: true
 permissions:
   contents: read
   actions: read
 jobs:
-  shots:
+  stable:
+    name: Stable build screenshots
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Xvfb, GL software rendering and tools
-        run: sudo apt-get update && sudo apt-get install -y xvfb scrot xdotool libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libgtk-3-0 libfontconfig1 imagemagick
-      - name: Download the Linux nightly
+      - name: Harden runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the system libraries the GUI links
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev libgtk-3-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers libvulkan1 xvfb scrot xdotool imagemagick
+      - name: Check out craft-fonts
+        uses: storytold/craft-common-actions/actions/checkout-craft-fonts@main
+        with:
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
+        with:
+          toolchain: stable
+      - name: Build the app in its stable flavor
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p app && cd app
-          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n wordcraft-nightly-linux-x86_64-unsigned
-          tar xf *.tar.gz && ls
-      # The tar's `wordcraft` is the Nightly launcher: it adds --launch-profile nightly-v1, and a
-      # Nightly window refuses --control by design. Running the GUI binary directly keeps the
-      # Stable launch profile, so the control channel opens and the window title is "Tsuki Docs".
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          CARGO_INCREMENTAL: "0"
+        run: cargo build -p wordcraft
       - name: Run the app and take screenshots
-        run: |
-          mkdir -p shots home
-          export HOME=$PWD/home LIBGL_ALWAYS_SOFTWARE=1
-          export WORDCRAFT_CONTROL_TOKEN=$(python3 -c 'print("00"*32)')
-          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
-            ./app/wordcraft-bin --sample --control 7981 > shots/app.log 2>&1 &
-            python3 tools/tsuki_shots.py shots; code=$?
-            kill %1 2>/dev/null; exit $code'
-          ls -la shots
-      - uses: actions/upload-artifact@v4
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" sh tools/tsuki_screenshots_run.sh target/debug/wordcraft shots
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: tsuki-screenshots
           path: shots
+          if-no-files-found: warn
+  nightly:
+    name: Nightly binary screenshots (fallback)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Xvfb and the tools the capture needs
+        run: sudo apt-get update && sudo apt-get install -y xvfb scrot xdotool imagemagick libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libgtk-3-0 libfontconfig1
+      - name: Download the Linux nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p app
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n wordcraft-nightly-linux-x86_64-unsigned -D app
+          tar xzf app/*.tar.gz -C app
+          ls app
+      - name: Run the app and take screenshots
+        run: xvfb-run -a -s "-screen 0 1600x1000x24" sh tools/tsuki_fallback_shots.sh app/wordcraft shots-fallback
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsuki-nightly-screenshots
+          path: shots-fallback
+          if-no-files-found: warn
