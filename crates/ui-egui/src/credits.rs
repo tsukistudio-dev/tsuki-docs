@@ -81,7 +81,7 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
             let commit = commit.filter(|value| !value.is_empty()).unwrap_or("unavailable");
             (
                 crate::os_window::name_for(identity).to_string(),
-                "A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.".to_string(),
+                "Tsuki Docs by Tsuki Studio: a native word processor written in Rust.\nBased on the open-source WordCraft. Not affiliated with Microsoft.".to_string(),
                 format!("{version}\nCommit: {commit}"),
             )
         }
@@ -90,8 +90,8 @@ fn about_text(identity: crate::os_window::LaunchIdentity, commit: Option<&str>) 
             // The dialog's own "Version {version}" words the line, so this is the number and the build only.
             let version = crate::i18n::fmt(tl!("{version} ({build})"), &[("version", env!("CARGO_PKG_VERSION")), ("build", build)]);
             (
-                tl!("WordCraft").to_string(),
-                tl!("A free, open-source word processor written from scratch in Rust.\nPart of the Crafting Apps from the ArtCraft team.")
+                tl!("Tsuki Docs").to_string(),
+                tl!("Tsuki Docs by Tsuki Studio: a native word processor written in Rust.\nBased on the open-source WordCraft. Not affiliated with Microsoft.")
                     .to_string(),
                 version.to_string(),
             )
@@ -104,21 +104,19 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&st
     if identity == crate::os_window::LaunchIdentity::NightlyV1 {
         return AboutInfo::new(name, blurb, version)
             .links([
-                AboutLink::new("getartcraft.com/apps/wordcraft".to_string(), "https://getartcraft.com/apps/wordcraft"),
-                AboutLink::new("Join us on Discord: discord.gg/artcraft".to_string(), "https://discord.gg/artcraft"),
-                AboutLink::new("Source code: github.com/storytold/wordcraft".to_string(), "https://github.com/storytold/wordcraft"),
+                AboutLink::new("Tsuki Docs on GitHub".to_string(), "https://github.com/tsukistudio-dev/tsuki-docs"),
+                AboutLink::new("Source code: github.com/tsukistudio-dev/tsuki-docs".to_string(), "https://github.com/tsukistudio-dev/tsuki-docs"),
                 // Opens only after a click; nothing is collected or sent automatically.
-                AboutLink::new("Report a problem".to_string(), "https://github.com/storytold/wordcraft/issues"),
+                AboutLink::new("Report a problem".to_string(), "https://github.com/tsukistudio-dev/tsuki-docs/issues"),
             ])
-            .built_with("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.".to_string());
+            .built_with("MIT OR Apache-2.0. Copyright (c) 2026 Tsuki Studio. Based on WordCraft, (c) 2026 ArtCraft Team and the WordCraft contributors.".to_string());
     }
     AboutInfo::new(name, blurb, version)
         .links([
-            AboutLink::new(tl!("getartcraft.com/apps/wordcraft").to_string(), "https://getartcraft.com/apps/wordcraft"),
-            AboutLink::new(tl!("Join us on Discord: discord.gg/artcraft").to_string(), "https://discord.gg/artcraft"),
-            AboutLink::new(tl!("Source code: github.com/storytold/wordcraft").to_string(), "https://github.com/storytold/wordcraft"),
+            AboutLink::new(tl!("Tsuki Docs on GitHub").to_string(), "https://github.com/tsukistudio-dev/tsuki-docs"),
+            AboutLink::new(tl!("Source code: github.com/tsukistudio-dev/tsuki-docs").to_string(), "https://github.com/tsukistudio-dev/tsuki-docs"),
         ])
-        .built_with(tl!("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
+        .built_with(tl!("MIT OR Apache-2.0. Copyright (c) 2026 Tsuki Studio. Based on WordCraft, (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
 }
 
 /// The About dialog opened on `tab`, with the Language data tab after Models (`AboutTab::App(0)`). The name
@@ -160,7 +158,7 @@ mod nightly_about_tests {
         let stable = super::about_info_for(LaunchIdentity::Stable, Some(COMMIT));
         assert!(!stable.links.iter().any(|link| link.url == "https://github.com/storytold/wordcraft/issues"));
         let (name, _, _) = super::about_text(LaunchIdentity::Stable, Some(COMMIT));
-        assert_eq!(name, "WordCraft");
+        assert_eq!(name, "Tsuki Docs");
     }
 }
 
