@@ -27,3 +27,26 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y pkg-config libfontconfig1-dev libfreetype-dev
       - name: Run the MCP confinement tests
         run: cargo test -p wordcraft-cli --test it mcp_roots -- --nocapture
+
+  validate-corpus:
+    name: Validation corpus (#5848)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libfontconfig1-dev libfreetype-dev
+      # The corpus binaries are not committed. Regenerate them and hold the generator to the
+      # sizes and SHA-256 in MANIFEST.md, so a generator change that is not written into the
+      # manifest fails here instead of drifting.
+      - name: Regenerate the stress corpus and check it against MANIFEST.md
+        run: python3 tools/tsuki_corpus_check.py
+      - name: Validate every corpus file
+        run: WORDCRAFT_VALIDATE_CORPUS=crates/validate/corpus/corpus cargo test -p wordcraft-validate --test it corpus_hook -- --nocapture
