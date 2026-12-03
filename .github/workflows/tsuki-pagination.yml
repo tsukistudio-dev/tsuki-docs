@@ -43,7 +43,7 @@ jobs:
           CARGO_INCREMENTAL: "0"
         run: cargo build -p wordcraft
       - name: Install LibreOffice and poppler
-        run: sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils xvfb
+        run: sudo apt-get install -y --no-install-recommends libreoffice-writer poppler-utils xvfb fonts-liberation2 fonts-crosextra-carlito fonts-crosextra-caladea
       - name: Compare page counts
         run: xvfb-run -a -s "-screen 0 1600x1000x24" sh tools/tsuki_pagination_run.sh target/debug/wordcraft pagination crates/validate/corpus/corpus crates/validate/corpus/rtl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

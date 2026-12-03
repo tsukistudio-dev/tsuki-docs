@@ -61,17 +61,23 @@ def pdf_pages(path):
     return None
 
 
+def pdf_fonts(path):
+    r = subprocess.run(["pdffonts", path], capture_output=True, text=True)
+    names = {l.split()[0].split("+")[-1].split("-")[0] for l in r.stdout.splitlines()[2:] if l.strip()}
+    return ",".join(sorted(names))
+
+
 def reference_pages(docx, name):
     if WORD_PDF_DIR:
         w = os.path.join(WORD_PDF_DIR, name + ".pdf")
         if os.path.exists(w):
-            return "word", pdf_pages(w)
+            return "word", pdf_pages(w), pdf_fonts(w)
     lo = os.path.join(OUT, "lo")
     os.makedirs(lo, exist_ok=True)
     subprocess.run(["soffice", "--headless", "-env:UserInstallation=file://" + OUT + "/lo-profile", "--convert-to", "pdf", "--outdir", lo, docx],
                    capture_output=True, text=True, timeout=300)
     p = os.path.join(lo, name + ".pdf")
-    return "libreoffice", (pdf_pages(p) if os.path.exists(p) else None)
+    return "libreoffice", (pdf_pages(p) if os.path.exists(p) else None), (pdf_fonts(p) if os.path.exists(p) else "")
 
 
 def main():
@@ -96,18 +102,19 @@ def main():
                 err = json.dumps(printed)[:160]
         else:
             err = json.dumps(opened)[:160]
-        src, ref = reference_pages(docx, name)
-        rows.append({"file": name, "tsuki": tsuki, "reference": ref, "source": src, "error": err})
+        src, ref, ref_fonts = reference_pages(docx, name)
+        rows.append({"file": name, "tsuki": tsuki, "reference": ref, "source": src, "error": err,
+                     "tsuki_fonts": pdf_fonts(os.path.join(OUT, "tsuki", name + ".pdf")) if tsuki is not None else "", "reference_fonts": ref_fonts})
         print(rows[-1], flush=True)
 
     ok = [r for r in rows if r["tsuki"] is not None and r["reference"] is not None]
     same = [r for r in ok if r["tsuki"] == r["reference"]]
     lines = ["# Pagination comparison (baseline: LibreOffice, not Word)", "",
              f"{len(same)} of {len(ok)} comparable documents have the same page count; {len(rows) - len(ok)} could not be compared.", "",
-             "| document | Tsuki Docs pages | reference pages | reference | note |", "|---|---|---|---|---|"]
+             "| document | Tsuki Docs pages | reference pages | reference | note | fonts used (Tsuki Docs / reference) |", "|---|---|---|---|---|---|"]
     for r in rows:
         note = r["error"] or ("same" if r["tsuki"] == r["reference"] else "differs")
-        lines.append(f"| {r['file']} | {r['tsuki']} | {r['reference']} | {r['source']} | {note} |")
+        lines.append(f"| {r['file']} | {r['tsuki']} | {r['reference']} | {r['source']} | {note} | {r['tsuki_fonts']} / {r['reference_fonts']} |")
     with open(os.path.join(OUT, "PAGINATION_REPORT.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines) + "\n")
     with open(os.path.join(OUT, "pagination.json"), "w", encoding="utf-8") as fh:
