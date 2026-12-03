@@ -10,9 +10,18 @@
 - Verifies: headless `wordcraft-cli mcp` cannot start unconfined; reads/writes outside the
   approved roots are denied, including symlink and `..` traversal attempts.
 
+## 2026-12-03 - Baseline build (unmodified upstream HEAD f3d88f5)
+- Run: https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47006433099
+- Windows x86_64: SUCCESS. Artifact wordcraft-nightly-windows-x86_64-unsigned (106.9 MB),
+  built via packaging/windows/package.ps1 -Nightly; upstream packaging contract tests
+  (nightly-package-tests.ps1) and signing contract tests (nightly-signing-tests.ps1) PASSED.
+- Linux x86_64: SUCCESS. Artifact wordcraft-nightly-linux-x86_64-unsigned (115.2 MB); the
+  archive passed the Launcher unpack check.
+- macOS aarch64: CANCELLED by the platform before steps ran (no code failure; not a current
+  target).
+
 ## Pending
-- Baseline build result (run 47006433099): Linux x86_64 tar SUCCESS, Windows x64 building,
-  macOS .app cancelled by the platform before steps ran (not a code failure; macOS is not a
-  current target - re-run only if macOS becomes one).
+- Rebrand build (Tsuki Docs identity) on main: dispatched; artifact verification of the
+  product name and icon follows.
 - Full upstream test suite (`cargo xtask ci`) on the Tsuki Docs tree.
 - DOCX round-trip corpus results (Phase 1).

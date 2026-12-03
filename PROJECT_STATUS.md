@@ -7,8 +7,10 @@ Updated 2026-12-03 (EET). Only verified items are marked done.
 - [x] License verified: MIT OR Apache-2.0, LICENSE-MIT / LICENSE-APACHE / NOTICE / ATTRIBUTION.md present
 - [x] Fork: https://github.com/tsukistudio-dev/tsuki-docs (fork of storytold/wordcraft)
 - [x] Baseline Windows x64 build dispatched in CI (run 47006433099, unmodified upstream HEAD)
-- [~] Baseline build: Linux x86_64 tar SUCCESS; Windows x64 in progress; macOS cancelled by
-      platform pre-steps (not a code failure, not a target platform)
+- [x] Baseline build VERIFIED (run 47006433099): Windows x86_64 nightly ZIP (106.9 MB) and
+      Linux x86_64 tar (115.2 MB) built from unmodified upstream, packaging + signing contract
+      tests passed; macOS job cancelled by the platform pre-steps (not a code failure)
+- [ ] Rebrand build verified (dispatched on main, includes Tsuki Docs identity)
 - [x] #3694 MCP confinement regression tests GREEN in CI (run 47007348183, 3/3 passed)
 - [ ] Rebrand to Tsuki Docs (name, icon, About, installer identity)
 - [ ] USER_FEEDBACK.md full research pass (issues, Reddit, HN, docs/gaps.md)
