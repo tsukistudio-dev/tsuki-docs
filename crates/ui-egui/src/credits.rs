@@ -109,14 +109,20 @@ fn about_info_for(identity: crate::os_window::LaunchIdentity, commit: Option<&st
                 // Opens only after a click; nothing is collected or sent automatically.
                 AboutLink::new("Report a problem".to_string(), "https://github.com/tsukistudio-dev/tsuki-docs/issues"),
             ])
-            .built_with("MIT OR Apache-2.0. Copyright (c) 2026 Tsuki Studio. Based on WordCraft, (c) 2026 ArtCraft Team and the WordCraft contributors.".to_string());
+            .built_with(
+                "MIT OR Apache-2.0. Copyright (c) 2026 Tsuki Studio. Based on WordCraft, (c) 2026 ArtCraft Team and the WordCraft contributors."
+                    .to_string(),
+            );
     }
     AboutInfo::new(name, blurb, version)
         .links([
             AboutLink::new(tl!("Tsuki Docs on GitHub").to_string(), "https://github.com/tsukistudio-dev/tsuki-docs"),
             AboutLink::new(tl!("Source code: github.com/tsukistudio-dev/tsuki-docs").to_string(), "https://github.com/tsukistudio-dev/tsuki-docs"),
         ])
-        .built_with(tl!("MIT OR Apache-2.0. Copyright (c) 2026 Tsuki Studio. Based on WordCraft, (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
+        .built_with(
+            tl!("MIT OR Apache-2.0. Copyright (c) 2026 Tsuki Studio. Based on WordCraft, (c) 2026 ArtCraft Team and the WordCraft contributors.")
+                .to_string(),
+        )
 }
 
 /// The About dialog opened on `tab`, with the Language data tab after Models (`AboutTab::App(0)`). The name
