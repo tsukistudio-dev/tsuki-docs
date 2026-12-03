@@ -50,3 +50,15 @@ These are the baseline for FEATURE_PARITY_MATRIX.md.
 - reddit.com/r/software/comments/1x4vrf4 (viability thread)
 - reddit.com/r/ArtCraftAI/comments/1xg2t81, 1xnrm6y, 1xhoa9z, 1y5d3m6
 Rule: treat discussion claims as leads; only reproducible problems become work items.
+
+## Upstream gap audit highlights (docs/gaps.md, measured 2026-11-04)
+- Rank 1: DOCX never tested on a real-world corpus; no Word page-by-page comparison exists.
+  Tsuki Docs must build that harness and corpus (spec sections 8, 62).
+- Rank 3: field crashes still open upstream: #170 (startup crash, Intel UHD), #979 (macOS
+  12.7.6 Intel), #59 (freeze, Thai fonts), #31 (font selector freeze), #142 (broken shape
+  tool). These are P0 candidates; reproduction needed before any fix claim.
+- Rank 4: pagination differs from Word; Aptos has no metric-matched substitute.
+- Rank 16: RTL completeness - kashida missing, RTL in HTML/ODT/RTF pending merge (#2695),
+  six older RTL reports (#211, #199, #66, #63, #48, #19) need re-verification.
+- Rank 11: Arabic UI landed (#1195, mirrored shell) but issue #56 says language switching
+  fails in practice - reproduce before assuming the landed feature works.
