@@ -4,7 +4,10 @@
 # .github/workflows/tsuki-screenshots.yml (inside xvfb-run) only when the control-driven job
 # cannot run.
 #
-# Usage: tsuki_fallback_shots.sh <launcher-or-binary> <out-dir>
+# The Nightly launcher passes its arguments after `--` as document paths, so `--sample` reaches
+# the app as a file name. Point this at the GUI binary itself (wordcraft-bin), not the launcher.
+#
+# Usage: tsuki_fallback_shots.sh <gui-binary> <out-dir>
 set -eu
 
 bin=$1
