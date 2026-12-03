@@ -13,8 +13,12 @@ Phase 1 - Critical stability and security
 - [x] #3694 (MCP unconfined file access): code at HEAD refuses unconfined mcp start (#7124);
       regression tests green in CI (run 47007348183 and the gate on 5c5b7fa1), and the
       entry-point audit written up in MCP_SECURITY_REPORT.md
-- [ ] Safe-save / DOCX round-trip audit (crates/docx, crates/docbin)
-- [ ] Crash-recovery audit (docs/recovery.md)
+- [x] Safe-save / DOCX round-trip audit: SAFE_SAVE_REPORT.md plus ROUNDTRIP_AUDIT.md and the
+      corpus round-trip test (corpus_roundtrip.rs), green in the gate on 76fe02e8
+- [x] Crash-recovery audit: RECOVERY_AUDIT.md maps each claim in docs/recovery.md to the test
+      that holds it (34 recovery tests green in the gate on 76fe02e8), and records what stays
+      unverified: Windows power-loss durability, the upstream SIGKILL replay not rerun here,
+      and no daily-driver use
 
 Phase 2 - Word compatibility (pagination, typography, styles, lists, tables, floating objects,
 Arabic/RTL #66, headers/footers)
