@@ -48,5 +48,8 @@ jobs:
       # manifest fails here instead of drifting.
       - name: Regenerate the stress corpus and check it against MANIFEST.md
         run: python3 tools/tsuki_corpus_check.py
+      # Absolute: the test binary runs with the crate's own directory as its working directory.
       - name: Validate every corpus file
-        run: WORDCRAFT_VALIDATE_CORPUS=crates/validate/corpus/corpus cargo test -p wordcraft-validate --test it corpus_hook -- --nocapture
+        env:
+          WORDCRAFT_VALIDATE_CORPUS: ${{ github.workspace }}/crates/validate/corpus/corpus
+        run: cargo test -p wordcraft-validate --test it corpus_hook -- --nocapture
