@@ -10,8 +10,9 @@ Phase 0 - Source audit (in progress)
 - [ ] FEATURE_PARITY_MATRIX.md first assessment
 
 Phase 1 - Critical stability and security
-- [ ] #3694 (MCP unconfined file access): code at HEAD refuses unconfined mcp start (#7124);
-      confirm with a regression test run, document in MCP_SECURITY_REPORT.md
+- [x] #3694 (MCP unconfined file access): code at HEAD refuses unconfined mcp start (#7124);
+      regression tests green in CI (run 47007348183 and the gate on 5c5b7fa1), and the
+      entry-point audit written up in MCP_SECURITY_REPORT.md
 - [ ] Safe-save / DOCX round-trip audit (crates/docx, crates/docbin)
 - [ ] Crash-recovery audit (docs/recovery.md)
 
