@@ -41,12 +41,8 @@ struct Summary {
 
 fn summarize(d: &Document) -> Summary {
     let texts = d.body.iter().filter_map(|b| b.as_para()).map(|p| p.text.clone()).collect();
-    let tables: Vec<(usize, Vec<usize>)> = d
-        .body
-        .iter()
-        .filter_map(|b| b.as_table())
-        .map(|t: &Table| (t.rows.len(), t.rows.iter().map(|r| r.cells.len()).collect()))
-        .collect();
+    let tables: Vec<(usize, Vec<usize>)> =
+        d.body.iter().filter_map(|b| b.as_table()).map(|t: &Table| (t.rows.len(), t.rows.iter().map(|r| r.cells.len()).collect())).collect();
     Summary { texts, tables, media: d.media.keys().cloned().collect(), sections: d.sections().len() }
 }
 
