@@ -16,6 +16,10 @@ Updated 2026-12-03 (EET). Only verified items are marked done.
       FileDescription "Tsuki Docs Nightly word processor", copyright "Tsuki Studio and the
       WordCraft authors", and all nine embedded icon frames byte-identical to the committed
       Tsuki nightly wordcraft-nightly.ico (16-256 px)
+- [x] Final nightly VERIFIED on the all-green commit (run 47038073865, cc8fbc5b; CI gate run
+      47035635989 green): Windows zip SHA-256 1fe6149e41fbc744562f3d1a8ffd8d2e96ea8d2bb9505f49599959455f944f0a,
+      ProductName "Tsuki Docs Nightly", all 9 icon frames byte-identical to the committed icon.
+      NOT tested on a Windows machine. Draft pre-release staged; not yet published.
 - [x] Icon pipeline through the packaging contract (run 47023369229 Packaging lint green):
       stable renders regenerated from the Tsuki SVG masters in the exact container formats,
       nightly set derived by the committed generator (recolor math extended from upstream's
