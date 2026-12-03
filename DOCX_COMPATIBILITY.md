@@ -28,6 +28,6 @@ Updated 2026-12-03. Evidence-based; untested items are marked.
 - Arabic/RTL: bidi run tests exist; kashida and RTL-in-HTML are pending upstream (docs/gaps.md).
 
 ## Next audit steps
-1. Run the `crates/validate` corpus in CI and record pass/fail counts here.
+1. The `wordcraft-validate` crate's tests already run in the CI gate (seen in the nextest output of run 47050853208, commit 3a74b5ce, green). The stress-corpus binaries are not committed; regenerating them with `gen_stress.py --all` and checking against MANIFEST.md is not yet wired into CI.
 2. Add Arabic/RTL round-trip fixtures.
 3. Safe-save review: temp-file-then-rename behaviour, crash recovery, autosave.
