@@ -47,12 +47,13 @@ def call(f, i, method, params=None):
 
 
 def log_tail():
-    try:
-        with open(f"{OUT}/app.log", encoding="utf-8", errors="replace") as fh:
-            text = fh.read()[-3000:]
-        print("--- app.log ---\n" + text, flush=True)
-    except OSError:
-        pass
+    for path in (f"{OUT}/app.log", f"{OUT}/home/.config/wordcraft/logs/wordcraft.log"):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()[-3000:]
+            print(f"--- {path} ---\n" + text, flush=True)
+        except OSError:
+            pass
 
 
 _n = 0
