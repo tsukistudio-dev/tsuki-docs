@@ -1,0 +1,41 @@
+name: Tsuki screenshots
+# Runs the already-built Linux nightly under Xvfb and keeps real screenshots of it as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Nightly build run id to take the Linux artifact from"
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Xvfb, GL software rendering and tools
+        run: sudo apt-get update && sudo apt-get install -y xvfb scrot xdotool libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libxkbcommon-x11-0 libgtk-3-0 libfontconfig1 imagemagick
+      - name: Download the Linux nightly
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p app && cd app
+          gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n wordcraft-nightly-linux-x86_64-unsigned
+          tar xf *.tar.gz && ls
+      - name: Run the app and take screenshots
+        run: |
+          mkdir -p shots home
+          export HOME=$PWD/home LIBGL_ALWAYS_SOFTWARE=1
+          export WORDCRAFT_CONTROL_TOKEN=$(python3 -c 'print("00"*32)')
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            ./app/wordcraft --control 7981 > shots/app.log 2>&1 &
+            python3 tools/tsuki_shots.py shots; code=$?
+            kill %1 2>/dev/null; exit $code'
+          ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsuki-screenshots
+          path: shots
