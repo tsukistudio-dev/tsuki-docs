@@ -29,5 +29,5 @@ Updated 2026-12-03. Evidence-based; untested items are marked.
 
 ## Next audit steps
 1. The `wordcraft-validate` crate's tests already run in the CI gate (seen in the nextest output of run 47050853208, commit 3a74b5ce, green). The stress-corpus binaries are not committed; regenerating them with `gen_stress.py --all` and checking against MANIFEST.md is not yet wired into CI.
-2. Add Arabic/RTL round-trip fixtures.
+2. Arabic/RTL: `crates/docx/tests/it/bidi.rs` and `bidi_runs.rs` already cover RTL runs and mixed Latin/Hebrew/Arabic text in DOCX round trips. New Rust tests are not added blind: there is no local Rust toolchain, so every added test costs a CI cycle and risks a red gate. Add them in a batch with real Arabic sample documents once there is a way to compare against Word.
 3. Safe-save review: temp-file-then-rename behaviour, crash recovery, autosave.
