@@ -803,6 +803,26 @@ mod tests {
     }
 
     #[test]
+    fn arabic_letter_labels_and_legal_numbering() {
+        // An Arabic outline: أ-ب lettering by alphabet order, abjad on level 2, legal level in digits.
+        let mut n = Numbering::default();
+        let id = n.add_list(ListKind::Numbered);
+        if let Some(a) = n.abstracts.first_mut() {
+            a.levels[0] = Level { format: NumFormat::ArabicAlpha, text: "%1)".into(), ..Level::default() };
+            a.levels[1] = Level { format: NumFormat::ArabicAbjad, text: "%2-".into(), ..Level::default() };
+            a.levels[2] = Level { format: NumFormat::ArabicAlpha, text: "%1.%2.%3".into(), legal: true, ..Level::default() };
+        }
+        let mut c = Counters::default();
+        let mut l = |lv| c.next_label(&n, id, lv).unwrap().0;
+        assert_eq!(l(0), "أ)");
+        assert_eq!(l(1), "أ-");
+        assert_eq!(l(1), "ب-");
+        assert_eq!(l(1), "ج-");
+        assert_eq!(l(2), "1.3.1", "legal numbering is decimal on every level");
+        assert_eq!(l(0), "ب)");
+    }
+
+    #[test]
     fn legal_labels() {
         let mut n = Numbering::default();
         let id = n.add_list(ListKind::Legal);
