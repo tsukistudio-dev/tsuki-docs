@@ -23,3 +23,18 @@ Phase 4 - Productivity (brand kits, templates, compare, health check, contract r
 data-driven docs, batch generator, Tsuki Office integration)
 Phase 5 - Competitive (Tsuki Designer, one-click redesign, automation, optional AI)
 Phase 6 - Release readiness (security review, benchmarks, installer, docs, packaging)
+
+## Rebrand follow-ups (upstream-named strings that remain)
+
+- **craft-libs fork needed**: the LaTeX export header ("% Written by WordCraft",
+  from `craft-latex`) and the DOCX `<Application>WordCraft</Application>`
+  metadata (from `craft-docx`) are emitted by the external storytold/craft-libs
+  git dependency. Changing them needs a tsukistudio-dev fork of craft-libs and a
+  Cargo.toml repoint. Decision pending; tests currently assert the old strings.
+- **Profile/install dir names stay `WordCraft`/`wordcraft`** (profile_root.rs,
+  control-key): keeping them preserves profile compatibility with the upstream
+  baseline during development. Revisit before release, with a migration plan.
+- **Default track-changes author "WordCraft User"** (engine): placeholder until
+  the user sets a name. Low priority.
+- **i18n catalogs**: the Arabic (and other) catalogs translate "About WordCraft";
+  the new "About Tsuki Docs" key falls back to English until catalogs are updated.
