@@ -199,7 +199,10 @@ impl Default for Prefs {
             pane_places: Default::default(),
             pane_order: Vec::new(),
             nav_collapsed: Default::default(),
-            show_discord: true,
+            // Off in this fork: the community link and the title bar's button open upstream's
+            // Discord. File > Options > General can turn it back on once Tsuki Studio has a
+            // community of its own.
+            show_discord: false,
             author: None,
             language: i18n::AUTO.into(),
             editing: wordcraft_engine::Prefs::default(),
