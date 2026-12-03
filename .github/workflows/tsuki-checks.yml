@@ -1,0 +1,29 @@
+name: Tsuki checks
+# Tsuki Docs verification jobs that upstream CI does not run on a fork: the automation
+# confinement regression tests (issue #3694, rule 18) and focused CLI checks.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch or SHA to check"
+        default: main
+permissions:
+  contents: read
+jobs:
+  mcp-roots:
+    name: MCP confinement tests (#3694)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install native deps
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libfontconfig1-dev libfreetype-dev
+      - name: Run the MCP confinement tests
+        run: cargo test -p wordcraft-cli --test it mcp_roots -- --nocapture

@@ -17,10 +17,16 @@ Scope: spec section 48 and upstream issue #3694.
 ## Verification done
 - Code reading of the mcp dispatch path and file_access.rs at the baseline commit.
 
+## Regression coverage (found upstream)
+- apps/wordcraft-cli/tests/it/mcp_roots.rs: refuses start without both roots, refuses
+  `--connect`, and with both roots denies reads/writes outside them (symlink and `..` cases).
+- The `tsuki-checks.yml` workflow runs `cargo test -p wordcraft-cli --test it mcp_roots` in CI;
+  the result is recorded here once run.
+
 ## Verification pending
-- [ ] Run `wordcraft-cli mcp` without roots in CI and assert the refusal (regression test).
+- [x] Regression tests exist upstream (mcp_roots.rs)
+- [ ] Test run executed in CI and green (link the run here)
 - [ ] Confirm no other agent-facing entry point (web app, ui control channel) bypasses roots.
-- [ ] Unauthorized read/write denial tests (spec section 62, security tests).
 
 ## Policy for Tsuki Docs
 Secure by default stands: no unconfined automation entry point ships. Document content is
