@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Derive the WordCraft Nightly icon set from the committed stable renders.
+"""Derive the Tsuki Docs Nightly icon set from the committed stable renders.
 
-The stable artwork is untouched: only the background contribution changes from the app's blue
-to the deeper Nightly background. Every pixel is decomposed in the stable drawing's three-colour
-palette (ink, paper, background) and rebuilt with the Nightly background, so the foreground lines,
-the paper, the alpha and the macOS padding stay exactly as they were drawn. There is no letter,
-crescent or other badge; the app and the Launcher name the channel in text.
+The stable artwork is untouched: only the background gradient changes, from the app's indigo
+(assets/app-icon/tsuki-mark.svg) to the deeper Nightly gradient (tsuki-mark-nightly.svg). Every
+pixel is classified as a palette colour, an antialiased blend of two palette colours, or a blend
+of a foreground colour with the background gradient, and rebuilt with the Nightly gradient, so
+the page, the text lines, the crescent moon, the alpha and the macOS padding stay exactly as
+they were drawn. There is no letter, badge or other overlay; the app and the Launcher name the
+channel in text.
 
-Sources (all committed, all rendered from assets/app-icon/wordcraft.svg):
+Sources (all committed, all rendered from assets/app-icon/tsuki-mark.svg):
   * assets/app-icon/wordcraft.ico                    nine full-bleed frames, 16-256 px
-  * assets/app-icon/wordcraft.icns                   padded macOS frames, 32-1024 px
+  * assets/app-icon/wordcraft.icns                   padded macOS frames, 16-1024 px
   * assets/app-icon/hicolor/256x256/...png           the 256 px full-bleed frame
   * assets/app-icon/wordcraft-macos-512.png          the padded macOS master
 
@@ -33,11 +35,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ICONS = ROOT / "assets" / "app-icon"
 
-# The stable drawing's three colours (assets/app-icon/README.md) and the Nightly background.
-INK = (0x0B, 0x0B, 0x0C)
-PAPER = (0xEF, 0xE9, 0xDC)
-BACKGROUND = (0x3B, 0x5B, 0xDB)
-NIGHTLY_BACKGROUND = (0x23, 0x2C, 0x67)
+# The stable drawing's palette (assets/app-icon/README.md) and the Nightly gradient. The
+# background is a diagonal gradient; every other region is one flat foreground colour, and
+# antialiasing only ever blends two regions. HEADLINE is deliberately distinct from the
+# gradient top so a headline pixel can never be mistaken for a background pixel.
+PAPER = (0xF4, 0xF1, 0xFF)
+HEADLINE = (0x24, 0x1D, 0x6E)
+LINES = (0x7A, 0x70, 0xCC)
+GOLD = (0xF5, 0xC5, 0x18)
+BACKGROUND = (0x3B, 0x2F, 0x8F)                # stable gradient, top-left
+BACKGROUND_BOTTOM = (0x1B, 0x16, 0x50)         # stable gradient, bottom-right
+NIGHTLY_BACKGROUND = (0x24, 0x1D, 0x63)        # nightly gradient, top-left
+NIGHTLY_BACKGROUND_BOTTOM = (0x0B, 0x08, 0x30)  # nightly gradient, bottom-right
+
+FOREGROUND = (PAPER, HEADLINE, LINES, GOLD)
 
 ICO_FRAMES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 # Padded macOS slots by pixel size: PNG slots the committed icns already holds, and the three
@@ -121,47 +132,125 @@ def write_png(width: int, height: int, pixels: bytearray) -> bytes:
             + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b""))
 
 
-def _inverse(matrix):
-    (a, b, c), (d, e, f), (g, h, i) = matrix
-    determinant = a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g)
-    if abs(determinant) < 1e-9:
-        raise ValueError("the palette's colours are not independent")
-    return (
-        ((e * i - f * h) / determinant, (c * h - b * i) / determinant, (b * f - c * e) / determinant),
-        ((f * g - d * i) / determinant, (a * i - c * g) / determinant, (c * d - a * f) / determinant),
-        ((d * h - e * g) / determinant, (b * g - a * h) / determinant, (a * e - b * d) / determinant),
-    )
+def _sub(a, b):
+    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
 
 
-def _weights():
-    """Each palette colour as a weight (ink, paper, background) per channel."""
-    matrix = ((INK[0], PAPER[0], BACKGROUND[0]), (INK[1], PAPER[1], BACKGROUND[1]), (INK[2], PAPER[2], BACKGROUND[2]))
-    return _inverse(matrix)
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _cross(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+_BG_DELTA = _sub(BACKGROUND_BOTTOM, BACKGROUND)
+_NIGHTLY_DELTA = _sub(NIGHTLY_BACKGROUND_BOTTOM, NIGHTLY_BACKGROUND)
+
+
+def _solve(rows, rhs):
+    """Gaussian elimination for a small dense system; None when singular."""
+    n = len(rows)
+    aug = [list(rows[i]) + [rhs[i]] for i in range(n)]
+    for col in range(n):
+        pivot = max(range(col, n), key=lambda r: abs(aug[r][col]))
+        if abs(aug[pivot][col]) < 1e-9:
+            return None
+        aug[col], aug[pivot] = aug[pivot], aug[col]
+        for r in range(n):
+            if r != col:
+                factor = aug[r][col] / aug[col][col]
+                for k in range(col, n + 1):
+                    aug[r][k] -= factor * aug[col][k]
+    return [aug[i][n] / aug[i][i] for i in range(n)]
+
+
+def _clamp8(values):
+    return tuple(min(255, max(0, round(v))) for v in values)
+
+
+def _recolour_rgb(p):
+    """Rebuild one pixel with the Nightly gradient, keeping its foreground identity.
+
+    Candidate models for how the pixel was drawn, best (lowest residual) wins:
+      * pure background gradient:              p = G(t)
+      * pure foreground colour:                p = F
+      * antialiased blend of two foregrounds:  p = a*F1 + (1-a)*F2
+      * antialiased blend against the gradient: p in the triangle (F, G(0), G(1))
+    Only the background gradient component is re-anchored to the Nightly gradient; foreground
+    colours pass through unchanged. Blends against transparency keep their rgb; alpha is
+    handled by the caller.
+    """
+    candidates = []
+
+    # Pure background gradient: project onto the segment.
+    dd = _dot(_BG_DELTA, _BG_DELTA)
+    t = min(1.0, max(0.0, _dot(_sub(p, BACKGROUND), _BG_DELTA) / dd))
+    fit = tuple(BACKGROUND[i] + t * _BG_DELTA[i] for i in range(3))
+    rebuilt = tuple(NIGHTLY_BACKGROUND[i] + t * _NIGHTLY_DELTA[i] for i in range(3))
+    candidates.append((sum((p[i] - fit[i]) ** 2 for i in range(3)), rebuilt))
+
+    # Pure foreground colours.
+    for f in FOREGROUND:
+        candidates.append((sum((p[i] - f[i]) ** 2 for i in range(3)), tuple(f)))
+
+    # Blends of two foreground colours: project onto each pair's segment.
+    for i in range(len(FOREGROUND)):
+        for j in range(i + 1, len(FOREGROUND)):
+            f1, f2 = FOREGROUND[i], FOREGROUND[j]
+            d = _sub(f1, f2)
+            dd2 = _dot(d, d)
+            if dd2 == 0:
+                continue
+            a = min(1.0, max(0.0, _dot(_sub(p, f2), d) / dd2))
+            fit = tuple(f2[k] + a * d[k] for k in range(3))
+            candidates.append((sum((p[k] - fit[k]) ** 2 for k in range(3)), fit))
+
+    # Blends of a foreground with the gradient: barycentric in the triangle (F, G0, G1)
+    # plus a normal component h that becomes the residual.
+    for f in FOREGROUND:
+        n = _cross(_sub(BACKGROUND, f), _sub(BACKGROUND_BOTTOM, f))
+        nn = _dot(n, n)
+        if nn < 1e-9:
+            continue
+        sol = _solve([
+            (f[0], BACKGROUND[0], BACKGROUND_BOTTOM[0], n[0]),
+            (f[1], BACKGROUND[1], BACKGROUND_BOTTOM[1], n[1]),
+            (f[2], BACKGROUND[2], BACKGROUND_BOTTOM[2], n[2]),
+            (1.0, 1.0, 1.0, 0.0),
+        ], (p[0], p[1], p[2], 1.0))
+        if sol is None:
+            continue
+        a, b, c, h = sol
+        residual = (h * h) * nn
+        if min(a, b, c) < -0.05:
+            residual += 255 * 255  # outside the triangle: not this model
+        a, b, c = max(0.0, a), max(0.0, b), max(0.0, c)
+        total = a + b + c
+        if total <= 0:
+            continue
+        a, b, c = a / total, b / total, c / total
+        rebuilt = tuple(a * f[k] + b * NIGHTLY_BACKGROUND[k] + c * NIGHTLY_BACKGROUND_BOTTOM[k] for k in range(3))
+        candidates.append((residual, rebuilt))
+
+    _, best = min(candidates, key=lambda entry: entry[0])
+    return _clamp8(best)
 
 
 def recolour(pixels: bytearray) -> bytearray:
-    """Rebuild every pixel with the Nightly background, keeping its ink and paper weights."""
-    inverse = _weights()
+    """Rebuild every pixel with the Nightly gradient, keeping foreground colours and alpha."""
+    cache = {}
     out = bytearray(len(pixels))
     for i in range(0, len(pixels), 4):
         alpha = pixels[i + 3]
         if alpha == 0:
             continue
-        red, green, blue = pixels[i], pixels[i + 1], pixels[i + 2]
-        # The three palette weights that reproduce this colour exactly.
-        w_ink = inverse[0][0] * red + inverse[0][1] * green + inverse[0][2] * blue
-        w_paper = inverse[1][0] * red + inverse[1][1] * green + inverse[1][2] * blue
-        w_background = inverse[2][0] * red + inverse[2][1] * green + inverse[2][2] * blue
-        # A pixel between two edges can fall outside the triangle: clamp and renormalise, so the
-        # result is still a mixture of the three colours and never a new tint.
-        weights = [max(0.0, w_ink), max(0.0, w_paper), max(0.0, w_background)]
-        total = sum(weights)
-        if total <= 0:
-            out[i:i + 4] = bytes((*NIGHTLY_BACKGROUND, alpha))
-            continue
-        weights = [w / total for w in weights]
-        mixed = [weights[0] * INK[j] + weights[1] * PAPER[j] + weights[2] * NIGHTLY_BACKGROUND[j] for j in range(3)]
-        out[i:i + 3] = bytes(min(255, max(0, round(v))) for v in mixed)
+        key = (pixels[i], pixels[i + 1], pixels[i + 2])
+        rebuilt = cache.get(key)
+        if rebuilt is None:
+            rebuilt = _recolour_rgb(key)
+            cache[key] = rebuilt
+        out[i:i + 3] = bytes(rebuilt)
         out[i + 3] = alpha
     return out
 

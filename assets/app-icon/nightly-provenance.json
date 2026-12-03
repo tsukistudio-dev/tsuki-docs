@@ -1,48 +1,52 @@
 {
-  "title": "WordCraft nightly deep-background icons",
-  "author": "@skylartaylor",
+  "title": "Tsuki Docs nightly deep-background icons",
+  "author": "Tsuki Studio",
   "license": "MIT OR Apache-2.0",
   "source_commit": null,
   "inputs": [
     {
       "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png",
-      "sha256": "7c1791408282d01e8c5d0cb1f4080971eaa412c60518694a1cec1e60b23c7406",
-      "purpose": "Windows/Linux native256 master"
+      "sha256": "efb98a26d38f0f62b332e74c4e40325baf63d653b6665a998db106c0ea20138b",
+      "purpose": "Windows/Linux native 256 master"
     },
     {
       "path": "assets/app-icon/wordcraft.ico",
-      "sha256": "53a23dcf66260f44d87d4d143d633395f3e967f391eda47e6e9cc3a52f820225",
+      "sha256": "4f905983cb915ca0f9d31f1ecc05e332843d66816c3bf1bc690004d2601da3e2",
       "purpose": "nine full-bleed frames, 16-256 px"
     },
     {
       "path": "assets/app-icon/wordcraft.icns",
-      "sha256": "02ac9dcb7ee06858416c7ef70ca2b359cad38dbef4a0b526bb1f28953d90170f",
-      "purpose": "padded macOS frames, 32-1024 px"
+      "sha256": "0b1e56c341f138ff94871152ce792ed0365c7fdd8f9ed3a08a0ead9751d79af6",
+      "purpose": "padded macOS frames, 16-1024 px"
     },
     {
       "path": "assets/app-icon/wordcraft-macos-512.png",
-      "sha256": "5a8a4476c1fb67123f803a8ab7a7a0dbd9912675ae54d695c17e74454913ceae",
+      "sha256": "84fe711e85b4f14c3a6c1bcb97082eecc40ef2dad46de4d28401e48afb6ae685",
       "purpose": "padded macOS master (box-filtered down to the 16/32/64 px slots, never upscaled)"
     }
   ],
   "method": {
     "kind": "derived from the project-owned stable renders by a committed, reproducible script",
     "original_palette": {
-      "ink": "#0b0b0c",
-      "paper": "#efe9dc",
-      "background": "#3b5bdb"
+      "paper": "#f4f1ff",
+      "headline": "#241d6e",
+      "lines": "#7a70cc",
+      "gold": "#f5c518",
+      "background": "#3b2f8f",
+      "background_bottom": "#1b1650"
     },
-    "nightly_background": "#232c67",
-    "transform": "Decompose every pixel in the stable three-colour palette (ink, paper, background) and rebuild it with the Nightly background, keeping the ink and paper weights, alpha and padding. Clamped and renormalised where an antialiased pixel falls outside the triangle. No crescent, letter or badge.",
+    "nightly_background": "#241d63",
+    "nightly_background_bottom": "#0b0830",
+    "transform": "Classify every pixel as a flat palette colour, an antialiased blend of two palette colours, or a blend of a foreground colour with the background gradient; rebuild it with the Nightly background gradient, keeping the foreground colours, blend weights, alpha and padding. Foreground identity is never re-anchored: the page, text lines and crescent moon pass through unchanged.",
     "generator": "packaging/nightly-icons.py",
-    "generator_sha256": "7a31bc6d3a00d991cf4fd6b1f2ce06b3bdc9201525d207ba84a935a877ee8e4a",
+    "generator_sha256": "aa58e2e792f17d49af16b0a11ecb83efadb0ab76a6e78442e07dc4f2ede19536",
     "reproduce": "python3 packaging/nightly-icons.py --check"
   },
   "outputs": {
-    "assets/app-icon/wordcraft-nightly.png": "43a002255f6db703599de99224cd47274905b8742d92f91d0f7c41c8cb5656e2",
-    "assets/app-icon/wordcraft-nightly.ico": "f4bb314bb6c8c131c7250e441407be5e22e645579881f0a80fe7bd963adda54a",
-    "assets/app-icon/wordcraft-nightly-1024.png": "36e21d31b852ac222c787ee27af45667882353eb9b1c3bfb62a9038c17843b25",
-    "assets/app-icon/wordcraft-nightly.icns": "0b359aa7f07fda079298a97215da207486ca092bbe9c6b277a5de3d3fbc4f9ef"
+    "assets/app-icon/wordcraft-nightly.png": "936de9151b09890780a2a017792f700de3d399be5f43e2a126bc2e8cfd41d24e",
+    "assets/app-icon/wordcraft-nightly.ico": "de381e553ae4454b4b07b21813ea69109ea4be9565b61e03b59f40ac032054d7",
+    "assets/app-icon/wordcraft-nightly-1024.png": "02c64c31ab48a889246ec4879cf9b6fe5639ae113136e533533fbf3f6e52e1d7",
+    "assets/app-icon/wordcraft-nightly.icns": "77dfb11701016c982c0fde338544b8a7dfc75148bf9be45a9efa0735e48a5769"
   },
   "ico_frame_sizes": [
     16,
@@ -68,5 +72,5 @@
     "ic11": 32,
     "ic12": 64
   },
-  "validation": "Every output is re-derived from the committed inputs by the committed script (--check) and compared by SHA-256; the frames' pixel dimensions and the containers' members are checked while deriving; the foreground and padding were compared visually against the stable renders. Native Explorer/Finder qualification is unrun."
+  "validation": "Every output is re-derived from the committed inputs by the committed script (--check) and compared by SHA-256; the frames' pixel dimensions and the containers' members are checked while deriving; the foreground and padding were compared visually against the stable renders and the nightly SVG master. Native Explorer/Finder qualification is unrun."
 }
