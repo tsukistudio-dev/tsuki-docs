@@ -143,7 +143,7 @@ mod nightly_about_tests {
     #[test]
     fn nightly_about_names_the_channel_and_keeps_the_full_version_and_commit() {
         let (name, blurb, version) = super::about_text(LaunchIdentity::NightlyV1, Some(COMMIT));
-        assert_eq!(name, "WordCraft Nightly");
+        assert_eq!(name, "Tsuki Docs Nightly");
         assert!(blurb.contains("word processor"));
         let package = option_env!("WORDCRAFT_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"));
         assert_eq!(version, format!("{package}\nCommit: {COMMIT}"));
@@ -160,9 +160,9 @@ mod nightly_about_tests {
     #[test]
     fn only_the_nightly_about_offers_the_report_link_and_the_stable_name_is_unchanged() {
         let nightly = super::about_info_for(LaunchIdentity::NightlyV1, Some(COMMIT));
-        assert!(nightly.links.iter().any(|link| link.url == "https://github.com/storytold/wordcraft/issues"));
+        assert!(nightly.links.iter().any(|link| link.url == "https://github.com/tsukistudio-dev/tsuki-docs/issues"));
         let stable = super::about_info_for(LaunchIdentity::Stable, Some(COMMIT));
-        assert!(!stable.links.iter().any(|link| link.url == "https://github.com/storytold/wordcraft/issues"));
+        assert!(!stable.links.iter().any(|link| link.url == "https://github.com/tsukistudio-dev/tsuki-docs/issues"));
         let (name, _, _) = super::about_text(LaunchIdentity::Stable, Some(COMMIT));
         assert_eq!(name, "Tsuki Docs");
     }
