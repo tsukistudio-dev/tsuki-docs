@@ -94,12 +94,12 @@ fn arabic_letter_keeps_embedded_latin_in_its_own_direction() {
     let contact = find(&ps, "للتواصل");
     assert_eq!(contact.props.bidi, Some(true));
     assert!(contact.text.contains("01001234567") && contact.text.contains("info@example.com"));
-    let phone = contact.runs.iter().find(|r| r.text.contains("01001234567")).expect("the phone run");
-    assert_ne!(phone.props.rtl, Some(true), "a Latin phone number is not a right-to-left run");
-    let email = contact.runs.iter().find(|r| r.text.contains("info@example.com")).expect("the email run");
-    assert_ne!(email.props.rtl, Some(true));
-    let arabic = &contact.runs[0].props;
-    assert_eq!(arabic.rtl, Some(true), "the Arabic around them is");
+    // The line is four runs: Arabic, the phone, Arabic, the email address.
+    assert_eq!(contact.runs.len(), 4, "the contact line keeps its runs");
+    assert_eq!(contact.runs[0].props.rtl, Some(true), "the Arabic around them is right to left");
+    assert_ne!(contact.runs[1].props.rtl, Some(true), "a Latin phone number is not a right-to-left run");
+    assert_eq!(contact.runs[2].props.rtl, Some(true));
+    assert_ne!(contact.runs[3].props.rtl, Some(true), "a Latin email address is not a right-to-left run");
 
     let greeting = find(&ps, "تحية طيبة وبعد");
     assert_eq!(greeting.props.align, Some(Align::Right));
