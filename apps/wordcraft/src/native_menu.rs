@@ -4,8 +4,8 @@ use craft::menu::{CommandRef, Gate, Item, ItemRole, Layout, LayoutOptions, Menu,
 use serde_json::json;
 use wordcraft_ui_egui::{WordApp, i18n};
 
-const APP_NAME: &str = "WordCraft";
-const ABOUT: &str = "About WordCraft";
+const APP_NAME: &str = "Tsuki Docs";
+const ABOUT: &str = "About Tsuki Docs";
 
 /// The application menu, with `tr` the translation of an English string.
 pub(super) fn layout(tr: &dyn Fn(&'static str) -> String) -> Layout {
@@ -53,12 +53,12 @@ pub(super) fn update(menu: &mut NativeMenu, app: &mut WordApp, ctx: &egui::Conte
 mod tests {
     use super::*;
 
-    /// The catalogs translate "About WordCraft" and have no "About {app}" row.
+    /// The catalogs translate "About Tsuki Docs" and have no "About {app}" row.
     #[test]
     fn about_shows_the_catalogs_translation() {
-        let translate = |s: &'static str| if s == "About WordCraft" { "Über WordCraft".to_owned() } else { s.to_owned() };
+        let translate = |s: &'static str| if s == "About Tsuki Docs" { "Über Tsuki Docs".to_owned() } else { s.to_owned() };
         let layout = layout(&translate);
         let about = layout.bar.items().into_iter().find(|item| item.role == Some(ItemRole::About)).unwrap();
-        assert_eq!(about.label, "Über WordCraft");
+        assert_eq!(about.label, "Über Tsuki Docs");
     }
 }
