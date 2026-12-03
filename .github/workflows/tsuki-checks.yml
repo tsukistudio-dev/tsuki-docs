@@ -53,3 +53,11 @@ jobs:
         env:
           WORDCRAFT_VALIDATE_CORPUS: ${{ github.workspace }}/crates/validate/corpus/corpus
         run: cargo test -p wordcraft-validate --test it corpus_hook -- --nocapture
+      # The Arabic/RTL fixtures are committed; rebuild them and compare, so a fixture edited by
+      # hand or a generator change that was not re-run fails here.
+      - name: Rebuild the Arabic/RTL fixtures and compare them with the committed bytes
+        run: python3 tools/tsuki_rtl_check.py
+      - name: Validate every Arabic/RTL fixture
+        env:
+          WORDCRAFT_VALIDATE_CORPUS: ${{ github.workspace }}/crates/validate/corpus/rtl
+        run: cargo test -p wordcraft-validate --test it corpus_hook -- --nocapture

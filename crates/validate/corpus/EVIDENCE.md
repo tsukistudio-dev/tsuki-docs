@@ -500,3 +500,21 @@ checker verifies the pairing (CT-MISMATCH, Error, observed — this row).
 The corpus was regenerated; MANIFEST.md carries the fixed hashes.
 
 The remaining nine stress files have not yet been shown to this consumer.
+
+## Arabic / RTL fixtures — LibreOffice batch
+
+**Consumer:** LibreOffice 7.3.7.2 (headless, Linux, `soffice --convert-to pdf`).
+**Date:** 2026-12-03. **Protocol:** every fixture opened by the consumer and converted to PDF;
+the PDF's first page rendered to PNG and inspected, and its text extracted with `pdftotext`.
+Verdicts below are what the rendered page and the extracted text showed.
+
+| Fixture | Outcome | What was checked |
+|---|---|---|
+| `rtl-report.docx` | opens, renders right to left | Title centred, headings and list numbers at the right edge, Arabic prose in the complex-script font, Arabic-Indic date and Western digits correct, header and footer present |
+| `rtl-letter.docx` | opens, renders right to left | Right-aligned lines, the Latin phone and email read left to right inside the Arabic line |
+| `rtl-table-numbers.docx` | opens, renders right to left | First logical column (البند) at the right edge (`w:bidiVisual`), Arabic-Indic and Western digits in their own columns, totals row |
+| `rtl-mixed-scripts.docx` | opens, renders right to left | Arabic paragraphs right to left and the English paragraph left to right inside the same RTL section, RLM/LRM tokens in place |
+
+Not covered by this batch: desktop Word, Word for the web, and any claim about how WordCraft's
+own renderer draws these files (that is what `crates/docx/tests/it/rtl_documents.rs` and the
+layout crate's bidi tests hold).

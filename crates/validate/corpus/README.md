@@ -18,8 +18,12 @@ the recorded outcomes of showing those files to a real Word consumer.
 - `calibration/` — the 27 calibration fixture binaries (small; committed).
   The stress-corpus binaries are **not** committed — regenerate them and
   verify against `MANIFEST.md`.
+- `gen_rtl.py` — Arabic / right-to-left fixture generator: four complete packages
+  (report, letter, RTL table, mixed scripts) with real Arabic content, no RNG, pinned
+  zip timestamps. `rtl/` holds the committed output; `tools/tsuki_rtl_check.py`
+  rebuilds them and compares byte for byte.
 - `MANIFEST.md` — seeds, sizes, part counts and SHA-256 for every corpus
-  file, plus the calibration fixture catalogue.
+  file, plus the calibration and RTL fixture catalogues.
 - `EVIDENCE.md` — one row per (fixture × consumer): product/platform, build
   or "not exposed", date, outcome class and the exact message. Every
   `observed` evidence grade in the checker traces to a row here. New

@@ -30,6 +30,7 @@ mod picture_links;
 mod positional_tabs;
 mod privacy;
 mod roundtrip;
+mod rtl_documents;
 mod row_property_exceptions;
 mod run_props;
 mod section_form_protection;
