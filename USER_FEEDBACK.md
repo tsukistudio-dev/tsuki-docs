@@ -16,6 +16,12 @@ test; nothing below is assumed fixed or broken without evidence.
   docs/localization-parity.md for the measured state.
 - Plan: audit current RTL/shaping code (crates/layout, crates/render, ui-egui), test with
   Arabic-only, mixed Arabic-English, and Arabic table documents; fix reproducible gaps first.
+- Progress 2026-12-03: the three document shapes named above now exist as fixtures
+  (`crates/validate/corpus/rtl/`: Arabic report, Arabic letter, Arabic table, mixed
+  Arabic/English) with reader tests and a validator run in CI, and RTL_COMPATIBILITY.md records
+  what is verified and what is not (kashida, Arabic-Indic rendering by our renderer, automated
+  coverage of the mirrored interface). The six older RTL reports (#211, #199, #63, #48, #19, #66)
+  still need re-verification.
 
 ### #56 - Language pack issue (OPEN)
 - Source: https://github.com/storytold/wordcraft/issues/56
@@ -37,8 +43,10 @@ test; nothing below is assumed fixed or broken without evidence.
   because the desktop app's control channel is not confined yet (#3695, #5819).
   crates/engine/src/file_access.rs still documents "without roots nothing is checked", which is
   now unreachable through the mcp entry point.
-- Verification needed: run the CLI without roots and confirm refusal; add/confirm a regression
-  test; check no other agent entry point bypasses confinement. See MCP_SECURITY_REPORT.md.
+- Verified 2026-12-03: the refusal is covered by three regression tests that pass in CI (run
+  47007348183, and again in the gate on 76fe02e8), and every other agent-facing entry point was
+  audited: the desktop control channel is the only unconfined surface and no agent path attaches
+  to it. See MCP_SECURITY_REPORT.md.
 
 ## Upstream documentation
 - docs/gaps.md - upstream's own ranked list of where WordCraft falls short of Word.
@@ -46,10 +54,35 @@ test; nothing below is assumed fixed or broken without evidence.
 - docs/file-format-parity.md, docs/layout-parity.md, docs/ui-parity.md - parity audits.
 These are the baseline for FEATURE_PARITY_MATRIX.md.
 
-## Public discussions (listed in the spec; review pending)
-- reddit.com/r/software/comments/1x4vrf4 (viability thread)
-- reddit.com/r/ArtCraftAI/comments/1xg2t81, 1xnrm6y, 1xhoa9z, 1y5d3m6
-Rule: treat discussion claims as leads; only reproducible problems become work items.
+## Public discussions (reviewed 2026-12-03)
+
+Method: the HTML pages refused the fetcher (403 or empty), so each thread was read through
+reddit's own `.json` endpoint. Long threads came back truncated at about 50 KB, which means the
+first page of comments only; the 233-comment thread below is therefore read in part. Claims here
+are leads, not work items: nothing becomes work until it reproduces.
+
+- **r/software 1x4vrf4** (viability thread). The comparison that recurs is with OnlyOffice and
+  LibreOffice. A commenter says WordCraft opened a Word file exactly as Word made it while
+  OnlyOffice "messed up the rendering of shapes", and that WordCraft warns when a font is missing
+  where OnlyOffice does not; another calls LibreOffice "painfully slow, especially with some
+  heavier files". Leads: the missing-font warning and Word-file rendering fidelity are
+  differentiators worth keeping and testing, not accidents.
+- **r/ArtCraftAI 1xg2t81** "What's your opinion on WordCraft?" (29 points, 40 comments). One Mac
+  user cannot open several documents and tab through them as separate windows: the previous
+  document appears only after the last one is closed. Startup memory is praised (92 MB on macOS).
+  Lead: multi-window behaviour on macOS needs a check; memory footprint is a selling point.
+- **r/ArtCraftAI 1xnrm6y** (WebP). WordCraft keeps a WebP picture as WebP instead of re-encoding
+  it to PNG the way Word and LibreOffice Writer do, so the file stays much smaller; a commenter
+  asks for HEIC and AVIF. Lead: image-format retention is wanted and already a differentiator;
+  HEIC/AVIF is a feature request, not a bug report.
+- **r/ArtCraftAI 1xhoa9z** "How does Artcraft compare to other Open Source Software?" (910
+  points, 233 comments, read in part). The dominant theme is familiarity: switching cost,
+  shortcuts and menus matching the program someone already knows. Lead: keeping Word's key
+  bindings and menu layout is an adoption driver in its own right.
+- **r/ArtCraftAI 1y5d3m6** "I got troubles with AI doing my layout". A user drove WordCraft
+  through Claude for paperwork; table layout came out poorly and had to be arranged by hand, and
+  the inputs were old `.doc` files later saved as `.odt`. Lead: AI-driven table editing and
+  `.doc`/`.odt` fidelity are weak spots. Single report with mixed-format inputs, so a lead only.
 
 ## Upstream gap audit highlights (docs/gaps.md, measured 2026-11-04)
 - Rank 1: DOCX never tested on a real-world corpus; no Word page-by-page comparison exists.
