@@ -88,17 +88,26 @@ def dismiss_update_dialog(f):
     so the button sits at a fixed fraction of the window)."""
     time.sleep(10)
     info = call(f, "ui.inspect", {})
-    size = (info.get("result") or {}).get("window") or {}
-    w, h = size.get("width", 1400), size.get("height", 900)
-    print(f"window {w}x{h}, dialog: {json.dumps((info.get('result') or {}).get('dialog'))}", flush=True)
-    call(f, "ui.key", {"key": "Escape"})
-    time.sleep(1.5)
-    info = call(f, "ui.inspect", {})
-    if (info.get("result") or {}).get("dialog"):
-        call(f, "ui.click", {"x": round(w * 0.527), "y": round(h * 0.551)})
+    res = info.get("result") or {}
+    size = res.get("window")
+    if isinstance(size, dict):
+        w, h = size.get("width", 1400), size.get("height", 900)
+    elif isinstance(size, list) and len(size) >= 4:
+        w, h = size[2], size[3]
+    else:
+        w, h = 1400, 900
+    dialogs = res.get("dialogs") or res.get("dialog")
+    print(f"window {w}x{h}, dialogs: {json.dumps(dialogs)[:300]}", flush=True)
+    if dialogs:
+        call(f, "ui.key", {"key": "Escape"})
         time.sleep(1.5)
         info = call(f, "ui.inspect", {})
-        print(f"after click, dialog: {json.dumps((info.get('result') or {}).get('dialog'))}", flush=True)
+        res = info.get("result") or {}
+        if res.get("dialogs") or res.get("dialog"):
+            call(f, "ui.click", {"x": round(w * 0.527), "y": round(h * 0.551)})
+            time.sleep(1.5)
+            info = call(f, "ui.inspect", {})
+            print(f"after click: {json.dumps((info.get('result') or {}).get('dialogs'))[:300]}", flush=True)
 
 
 def main():
