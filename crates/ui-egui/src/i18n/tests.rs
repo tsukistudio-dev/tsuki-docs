@@ -476,3 +476,12 @@ fn diagram_tab_display_keeps_the_legacy_identity() {
     assert_eq!(location("SmartArt Design › Diagram Styles"), "Diagram-FX › Styles-FX");
     apply_language(Lang::EN);
 }
+
+/// The Arabic catalog (Tsuki Docs' craft-i18n fork) translates the About entry under the product's
+/// own name; without it Arabic users saw English on the macOS menu bar.
+#[test]
+fn arabic_catalog_translates_about_tsuki_docs() {
+    needs_catalogs!();
+    let ar = lang("ar");
+    assert_eq!(tr(ar, "About Tsuki Docs"), "حول Tsuki Docs");
+}
