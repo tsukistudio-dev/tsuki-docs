@@ -73,26 +73,38 @@ pub fn read_xml(bytes: &[u8]) -> Result<wordcraft_doc::Document, DocxError> {
     from_shared_model(shared)
 }
 
+/// The application name saved files carry in `docProps/app.xml` (`<Application>`). craft-docx writes
+/// "WordCraft" until told otherwise and keeps the first name it is given.
+pub const APPLICATION_NAME: &str = "Tsuki Docs";
+
+fn brand() {
+    craft_docx::set_application_name(APPLICATION_NAME);
+}
+
 /// Write a document as `.docx`.
 pub fn write(doc: &wordcraft_doc::Document) -> Result<Vec<u8>, DocxError> {
+    brand();
     let shared = to_shared_model(doc)?;
     craft_docx::write(&shared)
 }
 
 /// Write a document with a specific package flavor.
 pub fn write_as(doc: &wordcraft_doc::Document, flavor: Flavor) -> Result<Vec<u8>, DocxError> {
+    brand();
     let shared = to_shared_model(doc)?;
     craft_docx::write_as(&shared, flavor)
 }
 
 /// Write a document as a Flat OPC XML file.
 pub fn write_flat(doc: &wordcraft_doc::Document) -> Result<Vec<u8>, DocxError> {
+    brand();
     let shared = to_shared_model(doc)?;
     craft_docx::write_flat(&shared)
 }
 
 /// Write a document as Word 2003 XML.
 pub fn write_wordml2003(doc: &wordcraft_doc::Document) -> Result<Vec<u8>, DocxError> {
+    brand();
     let shared = to_shared_model(doc)?;
     craft_docx::write_wordml2003(&shared)
 }
