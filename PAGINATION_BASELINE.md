@@ -1,24 +1,28 @@
 # Pagination baseline (LibreOffice, not Word)
 
-Measured by the `Tsuki pagination` workflow, run https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47219658223 on commit edb198b1 (`tools/tsuki_pagination_check.py`). Tsuki Docs page counts come from the app's own `file.printPdf`; the reference is LibreOffice's PDF export of the same file.
+Measured by the `Tsuki pagination` workflow, run https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47229518901 on commit 1b31163f (`tools/tsuki_pagination_check.py`). Tsuki Docs page counts come from the app's own `file.printPdf`; the reference is LibreOffice's PDF export of the same file.
 
-**This is a baseline, not a Word comparison.** LibreOffice paginates differently from Word (fonts, compatibility options, line breaking), so a difference here is a lead to investigate, and a match does not show agreement with Word. The documents are the generated stress corpus (`crates/validate/corpus`), not real-world files, so the page counts say little about everyday documents. `axis-tables` could not be compared: LibreOffice produced no PDF for it (Tsuki Docs laid it out in 1102 pages). Real Word PDFs, when available, replace this reference through `WORD_PDF_DIR`.
+**This is a baseline, not a Word comparison.** LibreOffice paginates differently from Word (line breaking, compatibility options), so a difference here is a lead to investigate, and a match does not show agreement with Word. The documents are the generated stress corpus (`crates/validate/corpus`), not real-world files. `axis-tables` could not be compared: LibreOffice produced no PDF for it (Tsuki Docs laid it out in 1079 pages). Real Word PDFs, when available, replace this reference through `WORD_PDF_DIR`.
+
+**Fonts.** An earlier run (commit edb198b1) was confounded: the runner had no Carlito, so LibreOffice drew the Calibri documents in DejaVu Sans. Those numbers are superseded. This run installs Carlito, Liberation and Caladea, and the last column shows the fonts each PDF used. The English documents now use Carlito on both sides. The RTL fixtures still differ in font (Tsuki Docs: Noto Sans Arabic; LibreOffice: DejaVu Sans), so their equal page counts say little.
+
+**Observation, not a finding.** The English stress documents come out with more pages in Tsuki Docs than in LibreOffice with the same font (for example small-valid 9 against 6, axis-comments 84 against 60). In small-valid, pages 1 to 3 hold about the same amount of text on both sides. Page 4 ends early in Tsuki Docs, after the paragraph that precedes a table with vertically merged cells and a nested table, and the table starts the next page; LibreOffice keeps the paragraph and the start of the table on page 4. Whether that is a Tsuki Docs fault or just LibreOffice's different rule is not established: no Word output was compared. Also, NUMPAGES in the footer reads "of 9" in Tsuki Docs and "of VI" in LibreOffice (a roman page-number format in that section), which is a separate difference worth checking.
 
 4 of 13 comparable documents have the same page count; 1 could not be compared.
 
-| document | Tsuki Docs pages | reference pages | reference | note |
-|---|---|---|---|---|
-| axis-comments | 92 | 70 | libreoffice | differs |
-| axis-fields-math | 63 | 60 | libreoffice | differs |
-| axis-media | 66 | 62 | libreoffice | differs |
-| axis-numbering | 67 | 69 | libreoffice | differs |
-| axis-revisions | 96 | 104 | libreoffice | differs |
-| axis-sections | 47 | 54 | libreoffice | differs |
-| axis-styles | 62 | 56 | libreoffice | differs |
-| axis-tables | 1102 | None | libreoffice | differs |
-| monster | 319 | 317 | libreoffice | differs |
-| small-valid | 10 | 6 | libreoffice | differs |
-| rtl-letter | 1 | 1 | libreoffice | same |
-| rtl-mixed-scripts | 1 | 1 | libreoffice | same |
-| rtl-report | 1 | 1 | libreoffice | same |
-| rtl-table-numbers | 1 | 1 | libreoffice | same |
+| document | Tsuki Docs pages | reference pages | reference | note | fonts used (Tsuki Docs / reference) |
+|---|---|---|---|---|---|
+| axis-comments | 84 | 60 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-fields-math | 65 | 54 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-media | 64 | 56 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-numbering | 65 | 60 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-revisions | 93 | 90 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-sections | 46 | 47 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-styles | 59 | 48 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| axis-tables | 1079 | None | libreoffice | differs | Carlito,DejaVuMathTeXGyre /  |
+| monster | 312 | 271 | libreoffice | differs | Carlito,DejaVuMathTeXGyre,LiberationSerif / Carlito |
+| small-valid | 9 | 6 | libreoffice | differs | Carlito,DejaVuMathTeXGyre / Carlito |
+| rtl-letter | 1 | 1 | libreoffice | same | LiberationSans,NotoSansArabic / DejaVuSans,LiberationSans |
+| rtl-mixed-scripts | 1 | 1 | libreoffice | same | LiberationSans,NotoSansArabic / DejaVuSans,LiberationSans |
+| rtl-report | 1 | 1 | libreoffice | same | NotoSansArabic / DejaVuSans |
+| rtl-table-numbers | 1 | 1 | libreoffice | same | NotoSansArabic / DejaVuSans |
