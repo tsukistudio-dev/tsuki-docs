@@ -27,7 +27,7 @@ Updated 2026-12-03 (EET). Only verified items are marked done.
       nightly-provenance.json regenerated; nightly-icons-tests.py 4/4
 - [x] #3694 MCP confinement regression tests GREEN in CI (run 47007348183, 3/3 passed)
 - [x] Rebrand to Tsuki Docs (name, icon, About, installer identity, PDF/MCP/sample metadata).
-      Remaining upstream names (tracked in TASKS.md): LaTeX header and DOCX <Application>
+      Upstream names: none left in saved files (DOCX <Application> and the LaTeX header say Tsuki Docs); see TASKS.md
       (external craft-libs dependency), profile/install dir names, default author name,
       i18n catalog entries for the new About label
 - [ ] USER_FEEDBACK.md full research pass (issues, Reddit, HN, docs/gaps.md)

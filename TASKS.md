@@ -32,18 +32,15 @@ Phase 6 - Release readiness (security review, benchmarks, installer, docs, packa
 
 ## Rebrand follow-ups (upstream-named strings that remain)
 
-- **craft-libs fork needed**: the LaTeX export header ("% Written by WordCraft",
-  from `craft-latex`) and the DOCX `<Application>WordCraft</Application>`
-  metadata (from `craft-docx`) are emitted by the external storytold/craft-libs
-  git dependency. Changing them needs a tsukistudio-dev fork of craft-libs and a
-  Cargo.toml repoint. Decision pending; tests currently assert the old strings.
+- **Done**: the DOCX `<Application>` now says "Tsuki Docs" (craft-docx `set_application_name`, no fork
+  needed) and the LaTeX header says "% Written by Tsuki Docs." (craft-libs fork, branch `tsuki-docs`).
 - **Profile/install dir names stay `WordCraft`/`wordcraft`** (profile_root.rs,
   control-key): keeping them preserves profile compatibility with the upstream
   baseline during development. Revisit before release, with a migration plan.
 - **Default track-changes author "WordCraft User"** (engine): placeholder until
   the user sets a name. Low priority.
 - **i18n catalogs**: the Arabic (and other) catalogs translate "About WordCraft";
-  the new "About Tsuki Docs" key falls back to English until catalogs are updated.
+  the Arabic "About Tsuki Docs" row comes from the craft-i18n fork (craft-i18n.tsuki.rev); other languages fall back to English.
 
 ## Open verification (needs a Windows machine)
 - Safe save and recovery under crash, antivirus locking, OneDrive placeholders, long paths
