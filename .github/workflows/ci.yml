@@ -26,3 +26,5 @@ jobs:
       packages: >-
         pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev
         libgtk-3-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
+      # Tsuki Docs' craft-i18n fork on top of the upstream checkout (tools/tsuki_i18n_overlay.sh).
+      setup-command: sh tools/tsuki_i18n_overlay.sh
