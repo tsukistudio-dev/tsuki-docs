@@ -12,6 +12,7 @@ export HOME
 export LIBGL_ALWAYS_SOFTWARE=1
 export WORDCRAFT_CONTROL_TOKEN=$(python3 -c 'print("00" * 32)')
 python3 tools/tsuki_pagination_fixtures.py "$out/probes"
+python3 tools/tsuki_pagination_bisect.py crates/validate/corpus/corpus/small-valid.docx "$out/probes"
 "$bin" --sample --control 7982 >"$out/app.log" 2>&1 &
 app_pid=$!
 status=0
