@@ -11,10 +11,11 @@ HOME=$(cd "$out/home" && pwd)
 export HOME
 export LIBGL_ALWAYS_SOFTWARE=1
 export WORDCRAFT_CONTROL_TOKEN=$(python3 -c 'print("00" * 32)')
+python3 tools/tsuki_pagination_fixtures.py "$out/probes"
 "$bin" --sample --control 7982 >"$out/app.log" 2>&1 &
 app_pid=$!
 status=0
-python3 tools/tsuki_pagination_check.py "$out" 7982 "$@" || status=$?
+python3 tools/tsuki_pagination_check.py "$out" 7982 "$@" "$out/probes" || status=$?
 kill "$app_pid" 2>/dev/null || true
 wait "$app_pid" 2>/dev/null || true
 tail -40 "$out/app.log"
