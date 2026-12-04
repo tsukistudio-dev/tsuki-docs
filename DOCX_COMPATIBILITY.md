@@ -24,7 +24,6 @@ Updated 2026-12-03. Evidence-based; untested items are marked.
 - Round-trip fidelity against real Word documents is **untested by us**: no Word, no Windows
   machine. Upstream fixtures are the only evidence.
 - `<Application>` in docProps/app.xml says Tsuki Docs (set through craft-docx `set_application_name`)
-  (needs a craft-libs fork, see TASKS.md).
 - Arabic/RTL: bidi run tests exist; kashida and RTL-in-HTML are pending upstream (docs/gaps.md).
 
 ## Next audit steps
