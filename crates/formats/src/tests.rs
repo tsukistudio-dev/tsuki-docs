@@ -1322,3 +1322,47 @@ fn odt_list_item_later_paragraphs_stay_in_the_item() {
     assert!(one < still && still < two, "{html}");
     assert!(html[one..still].matches("</li>").count() == 0, "later paragraph left item 1: {html}");
 }
+
+/// One Arabic paragraph marked right to left, then one left to right.
+fn rtl_sample() -> Document {
+    let mut d = Document::new();
+    let mut rtl = Paragraph::with_text("مرحبا بالعالم", CharProps::default());
+    rtl.props.bidi = Some(true);
+    d.body = vec![para_block(rtl), para_block(Paragraph::with_text("plain left to right", CharProps::default()))];
+    d
+}
+
+/// Which body paragraphs of `d` read right to left, by their text.
+fn rtl_flags(d: &Document) -> Vec<(String, bool)> {
+    d.body.iter().filter_map(|b| b.as_para()).map(|p| (p.text(), p.props.bidi == Some(true))).collect()
+}
+
+fn check_rtl_round_trip(ext: &str) {
+    let bytes = export(ext, &rtl_sample()).expect("handled").expect("export");
+    let back = import(ext, &bytes).expect("handled").unwrap_or_else(|e| panic!("{ext}: {e}"));
+    let flags = rtl_flags(&back);
+    assert!(flags.iter().any(|(t, r)| t.contains("مرحبا بالعالم") && *r), "{ext}: Arabic paragraph lost its direction: {flags:?}");
+    assert!(flags.iter().any(|(t, r)| t.contains("plain left to right") && !*r), "{ext}: English paragraph turned right to left: {flags:?}");
+}
+
+#[test]
+fn rtf_keeps_paragraph_direction() {
+    let rtf = String::from_utf8(export("rtf", &rtl_sample()).unwrap().unwrap()).unwrap();
+    assert!(rtf.contains("\\rtlpar"), "{rtf}");
+    check_rtl_round_trip("rtf");
+}
+
+#[test]
+fn odt_keeps_paragraph_direction() {
+    check_rtl_round_trip("odt");
+    let flat = String::from_utf8(export("fodt", &rtl_sample()).unwrap().unwrap()).unwrap();
+    assert!(flat.contains("writing-mode=\"rl-tb\""), "{flat}");
+    check_rtl_round_trip("fodt");
+}
+
+#[test]
+fn html_keeps_paragraph_direction() {
+    let html = String::from_utf8(export("html", &rtl_sample()).unwrap().unwrap()).unwrap();
+    assert!(html.contains("dir=\"rtl\""), "{html}");
+    check_rtl_round_trip("html");
+}
