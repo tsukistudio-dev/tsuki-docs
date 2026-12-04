@@ -24,6 +24,9 @@ jobs:
         with:
           ref: b076417b5880bd4154bd22f00695b1d28c6bea83
       - uses: storytold/craft-common-actions/actions/checkout-craft-i18n@main
+      - name: Tsuki Docs craft-i18n fork overlay
+        shell: bash
+        run: sh tools/tsuki_i18n_overlay.sh
       - uses: step-security/dtolnay-rust-toolchain@8dd607977d06adf4ed49b190381e74c17a9dd25f # v1.0.0
         with:
           toolchain: stable

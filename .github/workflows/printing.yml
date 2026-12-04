@@ -7,6 +7,7 @@ on:
     paths:
       - 'Cargo*'
       - 'craft-i18n.rev'
+      - 'craft-i18n.tsuki.rev'
       - 'apps/wordcraft/**'
       - 'apps/wordcraft-web/**'
       - 'crates/ui-egui/**'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'Cargo*'
       - 'craft-i18n.rev'
+      - 'craft-i18n.tsuki.rev'
       - 'apps/wordcraft/**'
       - 'apps/wordcraft-web/**'
       - 'crates/ui-egui/**'
@@ -45,6 +47,8 @@ jobs:
       craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
       # No nextest: the tests run with cargo test, as before.
       tools: ""
+      # Tsuki Docs' craft-i18n fork on top of the upstream checkout.
+      setup-command: sh tools/tsuki_i18n_overlay.sh
       # Its own cache, apart from ci.yml's gate, which builds the whole workspace.
       cache-version: v1-printing
       # Test binaries without debug info: they link faster and shrink to about a third, and panics
