@@ -32,3 +32,19 @@ Measured by the `Tsuki pagination` workflow, run https://github.com/tsukistudio-
 Run https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47240268070 on commit a73a2e0f. The probes are generated at run time by `tools/tsuki_pagination_fixtures.py`: N one-line paragraphs (N from 38 to 51), a paragraph, then a 3-row table, in two variants (plain, and with the third column one vertically merged cell).
 
 Result: all 28 probes have the same page count in Tsuki Docs and in LibreOffice (1 page up to N=43, 2 pages from N=44, in both variants). The first-page word count also matches exactly for the probes checked (N=44, 46, 48, 50, both variants). So the early page break seen in small-valid does not come from a plain table or a vertically merged cell after a paragraph. The remaining suspects in that document, none tested yet, are the nested table, the endnote and comment marks, the text box, and floating objects. Still a comparison with LibreOffice only, not Word.
+
+## Bisect of small-valid (LibreOffice baseline)
+
+Run https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47246019503 on commit 0b27ee6a. `tools/tsuki_pagination_bisect.py` writes copies of small-valid with one feature removed from `word/document.xml`, at run time.
+
+| variant | Tsuki Docs pages | LibreOffice pages | difference |
+|---|---|---|---|
+| unchanged | 9 | 6 | 3 |
+| no comments marks | 9 | 6 | 3 |
+| no nested table | 9 | 6 | 3 |
+| no notes references | 9 | 6 | 3 |
+| no text boxes | 9 | 6 | 3 |
+| no drawings | 7 | 4 | 3 |
+| all of the above removed | 5 | 4 | 1 |
+
+No single feature explains the gap: removing any one leaves the difference at 3 pages (drawings take two pages out of both sides). Removing all five leaves 5 against 4. So the extra pages in Tsuki Docs come from several features together, or from something none of the strips touched (section and header/footer layout, fields, tracked changes, the content-control block). This is against LibreOffice only, not Word, so it is not a list of bugs. The next step would be to remove other features (sections and headers, tracked changes, fields) the same way.
