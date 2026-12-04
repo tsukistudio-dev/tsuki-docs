@@ -1334,7 +1334,7 @@ fn rtl_sample() -> Document {
 
 /// Which body paragraphs of `d` read right to left, by their text.
 fn rtl_flags(d: &Document) -> Vec<(String, bool)> {
-    d.body.iter().filter_map(|b| b.as_para()).map(|p| (p.text(), p.props.bidi == Some(true))).collect()
+    d.body.iter().filter_map(|b| b.as_para()).map(|p| (p.text.clone(), p.props.bidi == Some(true))).collect()
 }
 
 fn check_rtl_round_trip(ext: &str) {
