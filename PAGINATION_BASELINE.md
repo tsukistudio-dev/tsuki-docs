@@ -26,3 +26,9 @@ Measured by the `Tsuki pagination` workflow, run https://github.com/tsukistudio-
 | rtl-mixed-scripts | 1 | 1 | libreoffice | same | LiberationSans,NotoSansArabic / DejaVuSans,LiberationSans |
 | rtl-report | 1 | 1 | libreoffice | same | NotoSansArabic / DejaVuSans |
 | rtl-table-numbers | 1 | 1 | libreoffice | same | NotoSansArabic / DejaVuSans |
+
+## Probe results: a paragraph then a table (LibreOffice baseline)
+
+Run https://github.com/tsukistudio-dev/tsuki-docs/actions/runs/47240268070 on commit a73a2e0f. The probes are generated at run time by `tools/tsuki_pagination_fixtures.py`: N one-line paragraphs (N from 38 to 51), a paragraph, then a 3-row table, in two variants (plain, and with the third column one vertically merged cell).
+
+Result: all 28 probes have the same page count in Tsuki Docs and in LibreOffice (1 page up to N=43, 2 pages from N=44, in both variants). The first-page word count also matches exactly for the probes checked (N=44, 46, 48, 50, both variants). So the early page break seen in small-valid does not come from a plain table or a vertically merged cell after a paragraph. The remaining suspects in that document, none tested yet, are the nested table, the endnote and comment marks, the text box, and floating objects. Still a comparison with LibreOffice only, not Word.
